@@ -103,3 +103,14 @@
 		}
 	}
 }
+
+/* ==============================
+* Kakao 맵
+================================= */
+.kMap {
+	display:flex;flex:1;flex-direction:column;width:100%;
+	.mapCore {display:flex;flex:1 0 calc(100vh - (65px*2) - 80px);width:100%;min-height:0;box-sizing:border-box;}
+	> div:not(.mapCore) {
+		flex-shrink:0;
+    }
+}

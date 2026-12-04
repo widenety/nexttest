@@ -62,19 +62,19 @@ export default function Header() {
 			</h1>
 			<nav className="navi">
 				<ul>
-					<li><Link href="/Pages/OpenApi/Protest">Protest</Link></li>
+					<li><Link href="/Pages/OpenApi/Protest">집회/시위</Link></li>
 					<li>
 						{user ? (
-							<button onClick={getLogout}>Logout</button>
+							<button onClick={getLogout}>로그아웃</button>
 						) : (
-							<Link href="/Pages/Member/Login">Login</Link>
+							<Link href="/Pages/Member/Login">로그인</Link>
 						)}
 					</li>
 					<li>
 						{user ? (
-							<button onClick={runMypage}>Mypage</button>
+							<button onClick={runMypage}>마이페이지</button>
 						) : (
-							<Link href="/Pages/Member/Join">Join</Link>
+							<Link href="/Pages/Member/Join">회원가입</Link>
 						)}
 					</li>
 				</ul>
