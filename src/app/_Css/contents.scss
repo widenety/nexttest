@@ -112,5 +112,19 @@
 	.mapCore {display:flex;flex:1 0 calc(100vh - (65px*2) - 80px);width:100%;min-height:0;box-sizing:border-box;}
 	> div:not(.mapCore) {
 		flex-shrink:0;
-    }
+	}
+	.customOverlay {
+		display:flex;flex-flow:row;flex-wrap:wrap;background:#fff;width:300px;box-sizing:border-box;padding:10px;border:1px solid #aaa;border-radius:5px;
+		.img {
+			width:68px;
+			img {display:block;width:100%;}
+		}
+		.txt {
+			width:210px;line-height:1.2;box-sizing:border-box;padding:0 0 0 10px;
+			> * {width:auto;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-wrap:normal;}
+			.title {font-size:13px;color:#333;}
+			.place {font-size:12px;margin:5px 0 0;}
+			.period {font-size:12px;letter-spacing:0;margin:3px 0 0;}
+		}
+	}
 }

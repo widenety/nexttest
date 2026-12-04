@@ -1,35 +1,31 @@
 'use client';
+import React from 'react';
 import { useEffect, useState } from 'react';
-import { Map, MapMarker, useKakaoLoader } from 'react-kakao-maps-sdk';
+import { Map, MapMarker, CustomOverlayMap, useKakaoLoader } from 'react-kakao-maps-sdk';
 
 /** -- 부산 축제 데이터 타입 */
 interface Festival {
 	UC_SEQ: number;
 	MAIN_TITLE: string;
-	PLACE: string;
-	GUGUN_NM: string;
-	LAT: string;
-	LNG: string;
-	ADDR1: string;
-	MAIN_IMG_NORMAL: string;
+	MAIN_PLACE: string;
+	LAT: number;
+	LNG: number;
+	MAIN_IMG_THUMB: string;
+	USAGE_DAY_WEEK_AND_TIME: string;
 }
 export default function Protest() {
 
 	/* ==============================
 	* 부산시 행사정보 Api 호출
+	* Data 정제 전
 	================================= */
 	const [ festivalData, setFestivalData ] = useState<Festival[]>( [] );
 	useEffect( () => {
 		console.log( "process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY : ", process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY );
 		const getFestivalData = async () => {
 			try {
-				const url = new URL(
-					'https://apis.data.go.kr/6260000/FestivalService/getFestivalKr'
-				);
-				url.searchParams.set(
-					'serviceKey',
-					decodeURIComponent( process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY ?? '' )
-				);
+				const url = new URL( 'https://apis.data.go.kr/6260000/FestivalService/getFestivalKr' );
+				url.searchParams.set( 'serviceKey', decodeURIComponent( process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY ?? '' ) );
 				url.searchParams.set( 'pageNo', '1' );
 				url.searchParams.set( 'numOfRows', '100' );
 				url.searchParams.set( 'resultType', 'json' );
@@ -54,6 +50,11 @@ export default function Protest() {
 	}, [] );
 
 	/* ==============================
+	* CustomOverlay 셋팅.
+	================================= */
+	const [ closedOverlay, setClosedOverlay ] = useState<number[]>( [] );
+
+	/* ==============================
 	* Kakao map Loader
 	================================= */
 	const [ loading, error ] = useKakaoLoader( {
@@ -64,14 +65,58 @@ export default function Protest() {
 
 	return (
 		<div className="kMap">
-			<Map
-				level={5}
-				center={{ lat: 35.16056059841513, lng: 129.03498841807948 }}
-				className='mapCore'
-			>
-				<MapMarker position={{ lat: 35.16056059841513, lng: 129.03498841807948 }} >
-					<div>Hello World!</div>
-				</MapMarker>
+			<Map level={5} center={{ lat: 35.16056059841513, lng: 129.03498841807948 }} className='mapCore' >
+				{
+					festivalData.map( ( item ) => {
+						const seq = item.UC_SEQ;
+						const lat = item.LAT;
+						const lng = item.LNG;
+						if ( !Number.isFinite( lat ) || !Number.isFinite( lng ) ) {
+							return null;
+						}
+						return (
+							<React.Fragment key={seq} >
+								{/* 기본 카카오톡 마커 */}
+								<MapMarker key={seq} position={{ lat, lng }} />
+
+								{/* 커스텀오버레이 */}
+								{
+									!closedOverlay.includes( seq ) && (
+										<CustomOverlayMap position={{ lat, lng }} yAnchor={1.5}>
+											<div className='customOverlay' data-seq={seq} >
+												<div className="img">
+													<img src={item.MAIN_IMG_THUMB} alt={item.MAIN_TITLE} />
+												</div>
+												<div className="txt">
+													<h3 className='title'>{item.MAIN_TITLE}</h3>
+													{
+														item.MAIN_PLACE && (
+															<p className='place'>{item.MAIN_PLACE}</p>
+														)
+													}
+													{
+														item.USAGE_DAY_WEEK_AND_TIME && (
+															<p className='period'>{item.USAGE_DAY_WEEK_AND_TIME}</p>
+														)
+													}
+												</div>
+											</div>
+										</CustomOverlayMap>
+									)
+								}
+							</React.Fragment>
+						)
+					} )
+				}
+				{/*
+				<MapMarker
+					position={{ lat: 35.16056059841513, lng: 129.03498841807948 }}
+					onClick={() => setIsOverlay( true )}
+				/>
+				<CustomOverlayMap position={{ lat: 35.16056059841513, lng: 129.03498841807948 }} yAnchor={2.5}>
+					<div className='test1'>Hello World!</div>
+				</CustomOverlayMap>
+				*/}
 			</Map>
 		</div>
 	);
