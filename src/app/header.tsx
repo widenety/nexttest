@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/_Context/auth-context';
+import { useNotice } from "@/app/_Context/notice-context";
 import { signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 export default function Header() {
@@ -9,6 +10,11 @@ export default function Header() {
 	* Router 초기 설정.
 	================================= */
 	const router = useRouter();
+
+	/* ==============================
+	* alert 대신 사용.
+	================================= */
+	const notice = useNotice();
 
 	/* ==============================
 	* 로그인 상태보기
@@ -42,6 +48,13 @@ export default function Header() {
 	================================= */
 	if ( loading ) return <p>로그인 확인 중...</p>;
 
+	/* ==============================
+	* 마이페이지.
+	================================= */
+	const runMypage = async () => {
+		notice.failed( { header: "준비중입니다.", message: "곧 서비스 하도록 하겠습니다." } );
+	}
+
 	return (
 		<div id="Header">
 			<h1 className="logo">
@@ -49,7 +62,7 @@ export default function Header() {
 			</h1>
 			<nav className="navi">
 				<ul>
-					<li><Link href="/Pages/OpenApi/Facilities">OpenApi</Link></li>
+					<li><Link href="/Pages/OpenApi/Protest">Protest</Link></li>
 					<li>
 						{user ? (
 							<button onClick={getLogout}>Logout</button>
@@ -57,7 +70,13 @@ export default function Header() {
 							<Link href="/Pages/Member/Login">Login</Link>
 						)}
 					</li>
-					<li><Link href="/Pages/Member/Join">Join</Link></li>
+					<li>
+						{user ? (
+							<button onClick={runMypage}>Mypage</button>
+						) : (
+							<Link href="/Pages/Member/Join">Join</Link>
+						)}
+					</li>
 				</ul>
 			</nav>
 		</div>
