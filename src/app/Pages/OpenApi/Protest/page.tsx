@@ -77,13 +77,16 @@ export default function Protest() {
 						return (
 							<React.Fragment key={seq} >
 								{/* 기본 카카오톡 마커 */}
-								<MapMarker key={seq} position={{ lat, lng }} />
+								<MapMarker key={seq} position={{ lat, lng }} onClick={() => setClosedOverlay( closedOverlay.filter( ( value ) => value !== seq ) )} />
 
 								{/* 커스텀오버레이 */}
 								{
 									!closedOverlay.includes( seq ) && (
-										<CustomOverlayMap position={{ lat, lng }} yAnchor={1.5}>
+										<CustomOverlayMap position={{ lat, lng }} yAnchor={1.7}>
 											<div className='customOverlay' data-seq={seq} >
+												<button onClick={() => setClosedOverlay( [ ...closedOverlay, seq ] )}>
+													<span className='blind'>닫기</span>
+												</button>
 												<div className="img">
 													<img src={item.MAIN_IMG_THUMB} alt={item.MAIN_TITLE} />
 												</div>
