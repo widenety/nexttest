@@ -21,11 +21,10 @@ export default function Protest() {
 	================================= */
 	const [ festivalData, setFestivalData ] = useState<Festival[]>( [] );
 	useEffect( () => {
-		console.log( "process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY : ", process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY );
 		const getFestivalData = async () => {
 			try {
 				const url = new URL( 'https://apis.data.go.kr/6260000/FestivalService/getFestivalKr' );
-				url.searchParams.set( 'serviceKey', decodeURIComponent( process.env.NEXT_PUBLIC_PUBLIC_DATA_API_KEY ?? '' ) );
+				url.searchParams.set( 'serviceKey', decodeURIComponent( process.env.NEXT_PUBLIC_BUSAN_FESTIVAL_API_KEY ?? '' ) );
 				url.searchParams.set( 'pageNo', '1' );
 				url.searchParams.set( 'numOfRows', '100' );
 				url.searchParams.set( 'resultType', 'json' );
@@ -40,10 +39,10 @@ export default function Protest() {
 					data.getFestivalKrResponse?.body?.items?.item ??
 					[];
 				const result = Array.isArray( items ) ? items : [ items ];
-				console.log( '부산 축제 정보:', result );
+				// ** console.log( '부산 축제 정보:', result );
 				setFestivalData( result );
 			} catch ( error: unknown ) {
-				console.error( '부산 축제 API 오류:', error );
+				// ** console.error( '부산 축제 API 오류:', error );
 			}
 		};
 		getFestivalData();
