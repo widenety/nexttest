@@ -13,7 +13,7 @@ interface Festival {
 	MAIN_IMG_THUMB: string;
 	USAGE_DAY_WEEK_AND_TIME: string;
 }
-export default function Protest() {
+export default function Festival() {
 
 	/* ==============================
 	* 부산시 행사정보 Api 호출
@@ -64,7 +64,7 @@ export default function Protest() {
 
 	return (
 		<div className="kMap">
-			<Map level={5} center={{ lat: 35.16056059841513, lng: 129.03498841807948 }} className='mapCore' >
+			<Map level={6} center={{ lat: 35.17974667859554, lng: 129.0750570891072 }} className='mapCore' >
 				{
 					festivalData.map( ( item ) => {
 						const seq = item.UC_SEQ;
