@@ -63,6 +63,7 @@ export default function Header() {
 			<nav className="navi">
 				<ul>
 					<li><Link href="/Pages/OpenApi/Festival">축제</Link></li>
+					<li><Link href="/Pages/OpenApi/Restroom">개방화장실</Link></li>
 					<li>
 						{user ? (
 							<button onClick={getLogout}>로그아웃</button>

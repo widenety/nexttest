@@ -1,0 +1,216 @@
+
+'use client';
+import React from 'react';
+import { useEffect, useState } from 'react';
+import { Map, MapMarker, CustomOverlayMap, useKakaoLoader } from 'react-kakao-maps-sdk';
+
+/** -- 부산 화장실 데이터 타입 */
+interface Restroom {
+	MNG_NO: string;				// ** 관리번호
+	RSTRM_NM: string;			// ** 화장실명
+	OPN_HR: string;				// ** 개방시간
+	OPN_HR_DTL: string;			// ** 상세 개방시간
+	LCTN_LOTNO_ADDR: string;	// ** 지번주소
+	LCTN_ROAD_NM_ADDR: string;	// ** 도로명주소
+	ADDRESS: string;			// ** 정제된 주소
+	LAT?: number | null;		// ** 위도
+	LNG?: number | null;		// ** 경도
+}
+
+export default function Restroom() {
+
+	/* ==============================
+	* Kakao map Loader
+	================================= */
+	const [ loading, error ] = useKakaoLoader( {
+		appkey: process.env.NEXT_PUBLIC_KAKAOMAP_API_KEY ?? "",
+		libraries: [ 'services' ],
+	} );
+
+	/* ==============================
+	* Data State
+	================================= */
+	const [ restroomData, setRestroomData ] = useState<Restroom[]>( [] );
+
+	/* ==============================
+	* 부산시 화장실 API 호출
+	* 주소 정제 및 위도 / 경도 변환
+	================================= */
+	useEffect( () => {
+		if ( loading || error ) return;
+
+		let cancelled = false;
+
+		const getRestroomData = async () => {
+			try {
+				const url = new URL( 'https://apis.data.go.kr/1741000/public_restroom_info_v2/info_v2' );
+
+				url.searchParams.set( 'serviceKey', decodeURIComponent( process.env.NEXT_PUBLIC_BUSAN_TOILET_API_KEY ?? '' ) );
+				url.searchParams.set( 'pageNo', '1' );
+				url.searchParams.set( 'numOfRows', '50' );
+				url.searchParams.set( 'resultType', 'json' );
+
+				const response = await fetch( url.toString() );
+
+				if ( !response.ok ) {
+					throw new Error( '화장실 API 호출 실패' );
+				}
+
+				const data = await response.json();
+
+				const items = data.response?.body?.items?.item ?? [];
+				const result = Array.isArray( items ) ? items : [ items ];
+
+				/* ==============================
+				* 1. 주소 정제 및 부산 지역 필터링
+				================================= */
+				const filteredData = result
+					.map( ( item: Restroom ) => {
+						const address = item.LCTN_ROAD_NM_ADDR?.trim()
+							|| item.LCTN_LOTNO_ADDR?.trim()
+							|| '';
+
+						return {
+							...item,
+							ADDRESS: address,
+						};
+					} )
+					.filter( ( item: Restroom ) => item.ADDRESS.startsWith( '부산' ) );
+
+				/* ==============================
+				* 2. 주소를 위도 / 경도로 변환
+				================================= */
+				const geocoder = new kakao.maps.services.Geocoder();
+
+				const geocodedData = await Promise.all(
+					filteredData.map( ( item: Restroom ) => {
+						return new Promise<Restroom>( ( resolve ) => {
+
+							geocoder.addressSearch( item.ADDRESS, ( result, status ) => {
+
+								if ( status === kakao.maps.services.Status.OK && result[ 0 ] ) {
+
+									resolve( {
+										...item,
+										LAT: Number( result[ 0 ].y ),
+										LNG: Number( result[ 0 ].x ),
+									} );
+
+								} else {
+
+									console.warn( '주소 좌표 변환 실패:', item.ADDRESS, status );
+
+									resolve( {
+										...item,
+										LAT: null,
+										LNG: null,
+									} );
+
+								}
+
+							} );
+
+						} );
+					} )
+				);
+
+				/* ==============================
+				* 3. 최종 데이터 저장
+				================================= */
+				if ( !cancelled ) {
+					setRestroomData( geocodedData );
+
+					console.group( 'Restroom Data' );
+					console.log( '최종 데이터:', geocodedData );
+					console.log( '데이터 개수:', geocodedData.length );
+					console.groupEnd();
+				}
+
+			} catch ( error: unknown ) {
+				console.error( '부산 화장실 API 오류:', error );
+			}
+		};
+
+		getRestroomData();
+
+		return () => {
+			cancelled = true;
+		};
+
+	}, [ loading, error ] );
+
+	/* ==============================
+	* Kakao map Loading
+	================================= */
+	if ( loading ) return <div>Kakao map Api Loading</div>;
+	if ( error ) return <div>Kakao map Api Error</div>;
+
+	/* ==============================
+	* Render
+	================================= */
+	return (
+		<div className="kMap">
+
+			<Map
+				level={6}
+				center={{ lat: 35.17974667859554, lng: 129.0750570891072 }}
+				className='mapCore'
+			>
+				{
+					restroomData.map( ( item ) => {
+
+						const seq = item.MNG_NO;
+						const name = item.RSTRM_NM;
+						const lat = item.LAT;
+						const lng = item.LNG;
+
+						// 좌표 변환 실패 데이터 제외
+						if ( lat == null || lng == null ) return null;
+
+						return (
+							<MapMarker
+								key={seq}
+								position={{
+									lat,
+									lng,
+								}}
+								title={name}
+							/>
+						);
+
+					} )
+				}
+			</Map>
+
+			<p>데이터 개수: {restroomData.length}</p>
+			<p>좌표 변환 성공: {restroomData.filter( item => item.LAT != null && item.LNG != null ).length}</p>
+			<p>좌표 변환 실패: {restroomData.filter( item => item.LAT == null || item.LNG == null ).length}</p>
+
+			{
+				restroomData.map( ( item ) => {
+
+					const seq = item.MNG_NO;
+					const name = item.RSTRM_NM;
+					const opnHr = item.OPN_HR;
+					const opnHrDtl = item.OPN_HR_DTL;
+					const address = item.ADDRESS;
+					const lat = item.LAT;
+					const lng = item.LNG;
+
+					return (
+						<div key={seq}>
+							<div style={{ fontSize: '12px' }}>
+								{seq} / {name} / {opnHr} / {opnHrDtl}
+								/ <strong>최종주소</strong> : {address}
+								/ 위도: {lat ?? '변환 실패'}
+								/ 경도: {lng ?? '변환 실패'}
+							</div>
+						</div>
+					);
+
+				} )
+			}
+
+		</div>
+	);
+}

@@ -34,6 +34,9 @@ export default function Festival() {
 				}
 
 				const data = await response.json();
+				console.group( "Festival data" );
+				console.log( "Festival data : ", data );
+				console.groupEnd();
 				const items =
 					data.getFestivalKr?.item ??
 					data.getFestivalKrResponse?.body?.items?.item ??
