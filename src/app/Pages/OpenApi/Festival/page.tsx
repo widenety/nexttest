@@ -85,7 +85,7 @@ export default function Festival() {
 								{
 									!closedOverlay.includes( seq ) && (
 										<CustomOverlayMap position={{ lat, lng }} yAnchor={1.7}>
-											<div className='customOverlay' data-seq={seq} >
+											<div className="customOverlay FestivalOverlay">
 												<button onClick={() => setClosedOverlay( [ ...closedOverlay, seq ] )}>
 													<span className='blind'>닫기</span>
 												</button>

@@ -114,7 +114,7 @@
 		flex-shrink:0;
 	}
 	.customOverlay {
-		display:flex;flex-flow:row;flex-wrap:wrap;background:#fff;width:300px;box-sizing:border-box;padding:10px;border:1px solid #aaa;border-radius:5px;box-shadow:5px 5px 5px rgba(0, 0, 0, .3);position:relative;
+		display:flex;flex-flow:row;flex-wrap:wrap;background:#fff;width:300px;box-sizing:border-box;padding:10px;border:1px solid #aaa;border-radius:5px;box-shadow:5px 5px 5px rgba(0, 0, 0, .2);position:relative;
 		button {
 			display:block;position:absolute;width:25px;height:25px;padding:0;right:5px;top:5px;border:1px solid #777;border-radius:3px;
 			&:before,
@@ -132,6 +132,23 @@
 			.title {font-size:14px;color:#333;padding:0 25px 0 0;}
 			.place {font-size:12px;margin:5px 0 0;}
 			.period {font-size:12px;letter-spacing:0;margin:3px 0 0;}
+		}
+		&.RestroomOverlay {
+			padding:12px 25px 8px 10px;width:auto;
+			button {top:6px;}
+			.txt {
+				padding:0;
+				.opnMark {display:block;position:absolute;font-size:12px;background:#555;border-radius:3px;line-height:1;padding:3px 5px 4px;left:9px;top:-10px;font-weight:500;color:#fff;}
+				&.time {
+					.opnMark {background:variables.$blue1;}
+				}
+				&.always {
+					.opnMark {background:variables.$pink1;}
+				}
+				.opnDtl {font-size:12px;letter-spacing:0;}
+			}
+		}
+		&.FestivalOverlay {
 		}
 	}
 }

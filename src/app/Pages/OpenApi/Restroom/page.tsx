@@ -18,6 +18,10 @@ interface Restroom {
 }
 
 export default function Restroom() {
+	/* ==============================
+	* CustomOverlay 셋팅.
+	================================= */
+	const [ closedOverlay, setClosedOverlay ] = useState<string[]>( [] );
 
 	/* ==============================
 	* Kakao map Loader
@@ -44,7 +48,7 @@ export default function Restroom() {
 				const url = new URL( 'https://apis.data.go.kr/1741000/public_restroom_info_v2/info_v2' );
 				url.searchParams.set( 'serviceKey', decodeURIComponent( process.env.NEXT_PUBLIC_BUSAN_TOILET_API_KEY ?? '' ) );
 				url.searchParams.set( 'pageNo', '1' );
-				url.searchParams.set( 'numOfRows', '999' );
+				url.searchParams.set( 'numOfRows', '9999' );
 				url.searchParams.set( 'resultType', 'json' );
 				const response = await fetch( url.toString() );
 				if ( !response.ok ) {
@@ -129,31 +133,48 @@ export default function Restroom() {
 	================================= */
 	return (
 		<div className="kMap">
-			<p>데이터 개수: {restroomData.length}</p>
-			<p>좌표 변환 성공: {restroomData.filter( item => item.LAT != null && item.LNG != null ).length}</p>
-			<p>좌표 변환 실패: {restroomData.filter( item => item.LAT == null || item.LNG == null ).length}</p>
-			<div className="ssgap"></div>
-			<Map level={6} center={{ lat: 35.17974667859554, lng: 129.0750570891072 }} className='mapCore' >
+			<Map level={3} center={{ lat: 35.17974667859554, lng: 129.0750570891072 }} className='mapCore' >
 				{
 					restroomData.map( ( item ) => {
 						const seq = item.MNG_NO;
 						const name = item.RSTRM_NM;
 						const lat = item.LAT;
 						const lng = item.LNG;
+						const opnHr = item.OPN_HR;
+						const opnHrDtl = item.OPN_HR_DTL;
 						if ( lat == null || lng == null ) return null;	// ** 좌표 변환 실패 데이터 제외
 						return (
 							<React.Fragment key={seq} >
-								<MapMarker key={seq} position={{ lat, lng, }} title={name} />
-								<CustomOverlayMap position={{ lat, lng }} yAnchor={2}>
-									<div className="customOverlay">
-										{name}
-									</div>
-								</CustomOverlayMap>
+								{/* 기본 카카오톡 마커 */}
+								<MapMarker key={seq} position={{ lat, lng, }} title={name} onClick={() => setClosedOverlay( closedOverlay.filter( ( value ) => value !== seq ) )} />
+
+								{/* 커스텀오버레이 */}
+								{
+									!closedOverlay.includes( seq ) && (
+										<CustomOverlayMap position={{ lat, lng }} yAnchor={2}>
+											<div className="customOverlay RestroomOverlay">
+												<button onClick={() => setClosedOverlay( [ ...closedOverlay, seq ] )}>
+													<span className='blind'>닫기</span>
+												</button>
+												<div className={`txt ${ opnHr === '정시' ? 'time' : opnHr === '상시' ? 'always' : '' }`}>
+													<p className="title">{name}</p>
+													<div className="opnMark">{opnHr && <p>{opnHr}</p>}</div>
+													{opnHrDtl?.trim() && ( <div className="opnDtl"> <p>{opnHrDtl}</p> </div> )}
+												</div>
+											</div>
+										</CustomOverlayMap>
+									)
+								}
 							</React.Fragment>
 						);
 					} )
 				}
 			</Map>
+			<div className="ssgap"></div>
+			<p>데이터 개수: {restroomData.length}</p>
+			<p>좌표 변환 성공: {restroomData.filter( item => item.LAT != null && item.LNG != null ).length}</p>
+			<p>좌표 변환 실패: {restroomData.filter( item => item.LAT == null || item.LNG == null ).length}</p>
+			<div className="ssgap"></div>
 			{
 				restroomData.map( ( item ) => {
 					const seq = item.MNG_NO;
