@@ -78,7 +78,6 @@ export default function Restroom() {
 				* 2. 주소를 위도 / 경도로 변환
 				================================= */
 				const geocoder = new kakao.maps.services.Geocoder();
-
 				const geocodedData = await Promise.all(
 					filteredData.map( ( item: Restroom ) => {
 						return new Promise<Restroom>( ( resolve ) => {
@@ -123,6 +122,38 @@ export default function Restroom() {
 	}, [ loading, error ] );
 
 	/* ==============================
+	* 페이지 오픈시 실제 현재의 위치로 설정
+	================================= */
+	const [ center, setCenter ] = useState( {	/** -- 부산시청 */
+		lat: 35.17974667859554,
+		lng: 129.0750570891072,
+	} );
+	useEffect( () => {
+		if ( !navigator.geolocation ) {
+			alert( '현재 위치 기능을 지원하지 않는 브라우저입니다.' );
+			return;
+		}
+
+		navigator.geolocation.getCurrentPosition(
+			( position ) => {
+				setCenter( {
+					lat: position.coords.latitude,
+					lng: position.coords.longitude,
+				} );
+			},
+			( error ) => {
+				console.error( '현재 위치 확인 실패:', error );
+				alert( '현재 위치를 확인할 수 없습니다.' );
+			},
+			{
+				enableHighAccuracy: true,
+				timeout: 10000,
+				maximumAge: 0,
+			}
+		);
+	}, [] );
+
+	/* ==============================
 	* Kakao map Loading
 	================================= */
 	if ( loading ) return <div>Kakao map Api Loading</div>;
@@ -133,7 +164,7 @@ export default function Restroom() {
 	================================= */
 	return (
 		<div className="kMap">
-			<Map level={3} center={{ lat: 35.17974667859554, lng: 129.0750570891072 }} className='mapCore' >
+			<Map level={3} center={center} className='mapCore' >
 				{
 					restroomData.map( ( item ) => {
 						const seq = item.MNG_NO;
