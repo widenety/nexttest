@@ -1,7 +1,7 @@
 
 'use client';
 import React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Map, MapMarker, CustomOverlayMap, useKakaoLoader } from 'react-kakao-maps-sdk';
 
 /** -- 부산 화장실 데이터 타입 */
@@ -128,6 +128,7 @@ export default function Restroom() {
 		lat: 35.17974667859554,
 		lng: 129.0750570891072,
 	} );
+	const mapRef = useRef<kakao.maps.Map | null>( null );
 	useEffect( () => {
 		if ( !navigator.geolocation ) {
 			alert( '현재 위치 기능을 지원하지 않는 브라우저입니다.' );
@@ -136,10 +137,18 @@ export default function Restroom() {
 
 		navigator.geolocation.getCurrentPosition(
 			( position ) => {
-				setCenter( {
+				const location = {
 					lat: position.coords.latitude,
 					lng: position.coords.longitude,
-				} );
+				};
+				setCenter( location );
+
+				// 현재 지도 위치에서 내 위치까지 부드럽게 이동
+				if ( mapRef.current ) {
+					mapRef.current.panTo(
+						new kakao.maps.LatLng( location.lat, location.lng )
+					);
+				}
 			},
 			( error ) => {
 				console.error( '현재 위치 확인 실패:', error );
@@ -164,7 +173,15 @@ export default function Restroom() {
 	================================= */
 	return (
 		<div className="kMap">
-			<Map level={3} center={center} className='mapCore' >
+			<Map level={3} center={center} className='mapCore' onCreate={( map ) => { mapRef.current = map; }}>
+				{/* ==============================
+				* 나의 현재 위치
+				================================= */}
+				<CustomOverlayMap position={center} yAnchor={0.5}>
+					<div className="myLocation">
+						<span></span>
+					</div>
+				</CustomOverlayMap>
 				{
 					restroomData.map( ( item ) => {
 						const seq = item.MNG_NO;
