@@ -152,15 +152,15 @@
 		}
 	}
 	.myLocation {
-		width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid variables.$pink3;box-shadow:3px 3px 3px rgba(0, 0, 0, .3);
+		width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid variables.$pink3;box-shadow:3px 3px 3px rgba(0, 0, 0, .3);
 		span {
-			animation:myLocationAni ease-in-out 1.5s infinite;display:block;position:absolute;border-radius:50%;background:variables.$pink3;font-size:0;left:50%;top:50%;transform:translate(-50%, -50%);;z-index:-1;
+			animation:myLocationAni ease-in-out 1.75s infinite;display:block;position:absolute;border-radius:50%;background:variables.$pink3;font-size:0;left:50%;top:50%;transform:translate(-50%, -50%);;z-index:-1;
 		}
 	}
 }
 @keyframes myLocationAni {
-	0% {width:1px;height:1px;;opacity:1;}
+	0% {width:2px;height:2px;;opacity:1;}
 	50% {width:50px;height:50px;opacity:0;}
-	51% {width:1px;height:1px;;opacity:1;}
+	51% {width:2px;height:2px;;opacity:1;}
 	100% {width:50px;height:50px;opacity:0;}
 }
