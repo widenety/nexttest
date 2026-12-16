@@ -179,7 +179,7 @@ export default function Restroom() {
 				================================= */}
 				<CustomOverlayMap position={center} yAnchor={0.5}>
 					<div className="myLocation">
-						<span></span>
+						<span>내위치</span>
 					</div>
 				</CustomOverlayMap>
 				{
