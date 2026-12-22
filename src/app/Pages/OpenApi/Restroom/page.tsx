@@ -1,9 +1,8 @@
-
 'use client';
 import React from 'react';
 import { useEffect, useState, useRef } from 'react';
 import { Map, MapMarker, CustomOverlayMap, useKakaoLoader } from 'react-kakao-maps-sdk';
-
+import { useNotice } from "@/app/_Context/notice-context";
 /** -- 부산 화장실 데이터 타입 */
 interface Restroom {
 	MNG_NO: string;				// ** 관리번호
@@ -20,6 +19,10 @@ interface Restroom {
 }
 
 export default function Restroom() {
+	/* ==============================
+	* alert 대신 사용.
+	================================= */
+	const notice = useNotice();		// ** console.log( "Notice 객체:", notice );
 
 	/* ==============================
 	* CustomOverlay 셋팅
@@ -214,7 +217,7 @@ export default function Restroom() {
 	const mapRef = useRef<kakao.maps.Map | null>( null );
 	useEffect( () => {
 		if ( !navigator.geolocation ) {
-			alert( '현재 위치 기능을 지원하지 않는 브라우저입니다.' );
+			notice.failed( { header: "준비중입니다.", message: "현재 위치 기능을 지원하지 않는 브라우저입니다." } );
 			return;
 		}
 		navigator.geolocation.getCurrentPosition(
