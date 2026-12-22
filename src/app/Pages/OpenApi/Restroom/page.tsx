@@ -238,7 +238,7 @@ export default function Restroom() {
 					'현재 위치 확인 실패:',
 					error
 				);
-				alert( '현재 위치를 확인할 수 없습니다.' );
+				notice.failed( { header: "준비중입니다.", message: "현재 위치를 확인할 수 없습니다." } );
 			},
 			{
 				enableHighAccuracy: true,
