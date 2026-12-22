@@ -129,16 +129,16 @@
 		.txt {
 			width:calc( 100% - 150px );flex:1;line-height:1.2;box-sizing:border-box;padding:0 0 0 10px;
 			> * {width:auto;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-wrap:normal;box-sizing:border-box;}
-			.title {font-size:14px;color:#333;padding:0 25px 0 0;}
+			.title {font-size:14px;color:#111;padding:0 25px 0 0;font-weight:500;}
 			.place {font-size:12px;margin:5px 0 0;}
 			.period {font-size:12px;letter-spacing:0;margin:3px 0 0;}
 		}
 		&.RestroomOverlay {
-			padding:12px 25px 8px 10px;width:auto;
-			button {top:6px;}
+			padding:10px 25px 5px 5px;width:auto;
+			button { }
 			.txt {
 				padding:0;
-				.opnMark {display:block;position:absolute;font-size:12px;background:#555;border-radius:3px;line-height:1;padding:3px 5px 4px;left:9px;top:-10px;font-weight:500;color:#fff;}
+				.opnMark {display:block;position:absolute;font-size:12px;background:#555;border-radius:3px;line-height:1;padding:3px 5px 4px;left:5px;top:-10px;font-weight:500;color:#fff;}
 				&.time {
 					.opnMark {background:variables.$blue1;}
 				}
